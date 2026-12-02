@@ -286,48 +286,86 @@ crear_tabla_industrial <- function(datos, titulo) {
     )
 }
 
+tema_publicacion <- function(base_size = 12) {
+  theme_classic(base_size = base_size) +
+    theme(
+      plot.background     = element_rect(fill = "white", color = NA),
+      panel.background    = element_rect(fill = "white", color = "#1A1A1A", linewidth = 0.7),
+      panel.grid.major    = element_line(color = "gray84", linetype = "dotted", linewidth = 0.45),
+      panel.grid.minor    = element_blank(),
+      axis.line           = element_blank(),
+      axis.ticks          = element_line(color = "#1A1A1A", linewidth = 0.5),
+      axis.text           = element_text(color = "#1A1A1A", size = base_size - 1.5),
+      axis.title          = element_text(color = "#1A1A1A", face = "bold", size = base_size - 0.5),
+      plot.title          = element_text(color = "#1A1A1A", face = "bold", size = base_size + 1.5,
+                                         hjust = 0.5, margin = margin(b = 4)),
+      plot.subtitle       = element_text(color = "#4A4A4A", size = base_size - 1.5,
+                                         hjust = 0.5, margin = margin(b = 10)),
+      plot.title.position = "plot",
+      legend.background   = element_rect(fill = "white", color = NA),
+      legend.key          = element_rect(fill = "white", color = NA),
+      legend.title        = element_text(color = "#1A1A1A", face = "bold", size = base_size - 1.5),
+      legend.text         = element_text(color = "#1A1A1A", size = base_size - 2),
+      legend.position     = "top",
+      plot.margin         = margin(12, 16, 12, 12)
+    )
+}
+
 # Gráficos de evolución
 datos_grafico <- resultados_tratamiento %>%
   mutate(Etapa = factor(Etapa, levels = c("Entrada", "DAF", "SBR", "Filtración", "Límite")))
 
 g_dbo_industrial <- ggplot(datos_grafico, aes(x = Etapa, y = DBO, group = 1)) +
-  geom_line(color = "red", linewidth = 1.5) +
-  geom_point(size = 3, color = "red") +
-  geom_hline(yintercept = datos_industriales$normativas$DBO, linetype = "dashed", color = "darkred") +
-  labs(title = "Evolución de DBO en PTAR Láctea",
-       subtitle = paste("Límite normativo =", datos_industriales$normativas$DBO, "mg/L"),
-       y = "DBO (mg/L)") +
-  theme_minimal(base_size = 14) +
-  theme(plot.title = element_text(face = "bold"))
+  geom_line(color = "#E63946", linewidth = 1.3) +
+  geom_point(shape = 21, size = 3.6, fill = "#E63946", color = "#1A1A1A", stroke = 0.8) +
+  geom_text(aes(label = sprintf("%.1f", DBO)), vjust = -0.9,
+            color = "#1A1A1A", fontface = "bold", size = 3.3) +
+  geom_hline(yintercept = datos_industriales$normativas$DBO, linetype = "dashed",
+             color = "#9D0208", linewidth = 0.9) +
+  scale_y_continuous(expand = expansion(mult = c(0.05, 0.14))) +
+  labs(
+    title = expression(bold("Evolución de ") * bold(DBO)[bold("5")] * bold(" en PTAR Láctea")),
+    subtitle = paste("Límite normativo =", datos_industriales$normativas$DBO, "mg/L (línea discontinua)"),
+    x = "Etapa del tratamiento",
+    y = expression(bold(DBO)[bold("5")] * bold(" (mg/L)"))
+  ) +
+  tema_publicacion()
 
 g_grasas_industrial <- ggplot(datos_grafico, aes(x = Etapa, y = Grasas, group = 1)) +
-  geom_line(color = "orange", linewidth = 1.5) +
-  geom_point(size = 3, color = "orange") +
-  geom_hline(yintercept = datos_industriales$normativas$Grasas, linetype = "dashed", color = "darkorange") +
-  labs(title = "Evolución de Grasas en PTAR Láctea",
-       subtitle = paste("Límite normativo =", datos_industriales$normativas$Grasas, "mg/L"),
-       y = "Grasas y Aceites (mg/L)") +
-  theme_minimal(base_size = 14) +
-  theme(plot.title = element_text(face = "bold"))
+  geom_line(color = "#FF6B00", linewidth = 1.3) +
+  geom_point(shape = 21, size = 3.6, fill = "#FF6B00", color = "#1A1A1A", stroke = 0.8) +
+  geom_text(aes(label = sprintf("%.1f", Grasas)), vjust = -0.9,
+            color = "#1A1A1A", fontface = "bold", size = 3.3) +
+  geom_hline(yintercept = datos_industriales$normativas$Grasas, linetype = "dashed",
+             color = "#E63946", linewidth = 0.9) +
+  scale_y_continuous(expand = expansion(mult = c(0.05, 0.14))) +
+  labs(
+    title = "Evolución de Grasas y Aceites en PTAR Láctea",
+    subtitle = paste("Límite normativo =", datos_industriales$normativas$Grasas, "mg/L (línea discontinua)"),
+    x = "Etapa del tratamiento",
+    y = "Grasas y aceites (mg/L)"
+  ) +
+  tema_publicacion()
 
 # -----------------------------------
 # 6. DIAGRAMA DE FLUJO INDUSTRIAL
 # -----------------------------------
 diagrama_ptar_industrial <- grViz("
   digraph PTAR_Industrial {
-    graph [layout = dot, rankdir = LR, nodesep = 0.5, ranksep = 0.8]
+    graph [layout = dot, rankdir = LR, nodesep = 0.5, ranksep = 0.8, bgcolor = white]
+    edge [color = '#1A1A1A', fontname = Arial, fontsize = 10, fontcolor = '#1A1A1A']
     
-    node [shape = rectangle, style = filled, fillcolor = lightblue, fontname = Arial, fontsize = 12]
-    influente [label = 'Agua Residual Láctea\\nDBO: 1,500 mg/L\\nGrasas: 300 mg/L\\nSST: 800 mg/L']
+    node [shape = rectangle, style = 'filled,rounded', fillcolor = '#EDE8F7', color = '#5E4396', penwidth = 1.5, fontname = Arial, fontsize = 12, fontcolor = '#1A1A1A']
+    influente [label = 'Agua Residual Láctea\\nDBO: 1,500 mg/L\\nGrasas: 300 mg/L\\nSST: 800 mg/L', fillcolor = '#FDE8EA', color = '#E63946']
     neutralizacion [label = 'Neutralización\\nDosificación de cal\\nAjuste a pH 7']
     trampa_grasas [label = 'Trampa de Grasas\\nRemoción 80% grasas']
     daf [label = 'DAF\\nFlotación por Aire\\nRemoción 85% SST']
     sbr [label = 'Reactores SBR (2)\\nCarga: 1.2 kgDBO/m³/d\\nMLSS: 4,000 mg/L']
     filtracion [label = 'Filtración Rápida\\n5 m³/m²/h']
     uv [label = 'Desinfección UV\\nDosis: 30 mJ/cm²']
-    efluente [label = 'Efluente Tratado\\nCumple normativas']
+    efluente [label = 'Efluente Tratado\\nCumple normativas', fillcolor = '#E8FBE8', color = '#5E4396']
     
-    node [shape = rectangle, fillcolor = lightgrey, fontsize = 11]
+    node [shape = rectangle, style = 'filled,rounded', fillcolor = '#FFF0E5', color = '#FF6B00', penwidth = 1.4, fontsize = 11, fontcolor = '#1A1A1A']
     lodos_daf [label = 'Lodos Primarios\\n4% sólidos']
     espesador [label = 'Espesador\\n25 kg/m²/d']
     digestor [label = 'Digestor Anaerobio\\nProducción biogás\\n0.9 m³/kg SV destruidos']
@@ -396,7 +434,7 @@ print(data.frame(
 
 # Mostrar gráficos
 print(g_dbo_industrial)
-ggsave("ptar_lactea_dbo.png", plot = g_dbo_industrial, width = 8, height = 5, dpi = 300)
+ggsave("ptar_lactea_dbo.png", plot = g_dbo_industrial, width = 8, height = 5, dpi = 300, bg = "white")
 
 # --------------------------------------------------------------------------
 # Interpretación: Evolución de DBO en PTAR Láctea
@@ -406,7 +444,7 @@ ggsave("ptar_lactea_dbo.png", plot = g_dbo_industrial, width = 8, height = 5, dp
 # - Lo que se aprecia: la DBO cae de 1500 mg/L en la entrada (un agua láctea seis veces más cargada que un agua doméstica típica de 250 mg/L) a 975 mg/L tras el DAF, a unos 48.8 mg/L tras el SBR y a unos 43.9 mg/L tras la filtración, quedando justo por debajo de la línea de 50 mg/L.
 # - Qué significa: el sistema cumple la norma, pero con poco margen: el DAF quita el 35 % de la DBO y el SBR el 95 % de lo que queda, y la filtración solo pule el resultado final. Con un agua de entrada tan cargada, cualquier variación en la operación puede acercar el efluente al límite.
 print(g_grasas_industrial)
-ggsave("ptar_lactea_grasas.png", plot = g_grasas_industrial, width = 8, height = 5, dpi = 300)
+ggsave("ptar_lactea_grasas.png", plot = g_grasas_industrial, width = 8, height = 5, dpi = 300, bg = "white")
 
 # --------------------------------------------------------------------------
 # Interpretación: Evolución de Grasas en PTAR Láctea

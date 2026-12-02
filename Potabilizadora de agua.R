@@ -351,10 +351,11 @@ crear_tabla_potabilizadora <- function(datos, titulo) {
 # Diagrama de flujo
 diagrama_planta <- grViz("
   digraph Potabilizadora {
-    graph [layout = dot, rankdir = LR, nodesep = 0.5, ranksep = 0.8]
+    graph [layout = dot, rankdir = LR, nodesep = 0.5, ranksep = 0.8, bgcolor = white]
+    edge [color = '#1A1A1A', fontname = Arial, fontsize = 10, fontcolor = '#1A1A1A']
     
-    node [shape = rectangle, style = filled, fillcolor = lightblue, fontname = Arial, fontsize = 12]
-    captacion [label = 'Captación\\nrío']
+    node [shape = rectangle, style = 'filled,rounded', fillcolor = '#EDE8F7', color = '#5E4396', penwidth = 1.5, fontname = Arial, fontsize = 12, fontcolor = '#1A1A1A']
+    captacion [label = 'Captación\\nrío', fillcolor = '#FFF0E5', color = '#FF6B00']
     rejas [label = 'Rejas gruesas']
     desarenador [label = 'Desarenador']
     mezcla [label = 'Mezcla rápida\\n+ coagulante']
@@ -362,8 +363,8 @@ diagrama_planta <- grViz("
     sedimentador [label = 'Sedimentadores']
     filtros [label = 'Filtros rápidos']
     cloracion [label = 'Cloración']
-    tanque [label = 'Tanque\\nalmacenamiento']
-    red [label = 'Red de\\ndistribución']
+    tanque [label = 'Tanque\\nalmacenamiento', fillcolor = '#E8FBE8', color = '#5E4396']
+    red [label = 'Red de\\ndistribución', fillcolor = '#E8FBE8', color = '#5E4396']
     
     // Flujo principal
     captacion -> rejas -> desarenador -> mezcla -> floculador -> sedimentador -> filtros -> cloracion -> tanque -> red

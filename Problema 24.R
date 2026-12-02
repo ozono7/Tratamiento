@@ -60,6 +60,31 @@ cat(" - Eficiencia de remoción:", round((1 - Se/S0)*100, 1), "%\n")
 # -----------------------------------------------------------
 library(ggplot2)
 
+tema_publicacion <- function(base_size = 12) {
+  theme_classic(base_size = base_size) +
+    theme(
+      plot.background     = element_rect(fill = "white", color = NA),
+      panel.background    = element_rect(fill = "white", color = "#1A1A1A", linewidth = 0.7),
+      panel.grid.major    = element_line(color = "gray84", linetype = "dotted", linewidth = 0.45),
+      panel.grid.minor    = element_blank(),
+      axis.line           = element_blank(),
+      axis.ticks          = element_line(color = "#1A1A1A", linewidth = 0.5),
+      axis.text           = element_text(color = "#1A1A1A", size = base_size - 1.5),
+      axis.title          = element_text(color = "#1A1A1A", face = "bold", size = base_size - 0.5),
+      plot.title          = element_text(color = "#1A1A1A", face = "bold", size = base_size + 1.5,
+                                         hjust = 0.5, margin = margin(b = 4)),
+      plot.subtitle       = element_text(color = "#4A4A4A", size = base_size - 1.5,
+                                         hjust = 0.5, margin = margin(b = 10)),
+      plot.title.position = "plot",
+      legend.background   = element_rect(fill = "white", color = NA),
+      legend.key          = element_rect(fill = "white", color = NA),
+      legend.title        = element_text(color = "#1A1A1A", face = "bold", size = base_size - 1.5),
+      legend.text         = element_text(color = "#1A1A1A", size = base_size - 2),
+      legend.position     = "top",
+      plot.margin         = margin(12, 16, 12, 12)
+    )
+}
+
 # Variar la profundidad del lecho
 prof_range <- seq(1, 3, by = 0.1)
 Se_range <- S0 * exp(-K * prof_range / (Lh^n))
@@ -67,17 +92,23 @@ Se_range <- S0 * exp(-K * prof_range / (Lh^n))
 df <- data.frame(Profundidad = prof_range, DBO5_efluente = Se_range)
 
 g <- ggplot(df, aes(x = Profundidad, y = DBO5_efluente)) +
-  geom_line(color = "blue", linewidth = 1.5) +
-  geom_vline(xintercept = Profundidad, linetype = "dashed", color = "red") +
-  annotate("text", x = Profundidad + 0.2, y = 50, 
-           label = paste("Profundidad =", Profundidad, "m"), color = "red") +
-  labs(title = "Efecto de la Profundidad del Lecho en la DBO5 Efluente",
-       x = "Profundidad del Lecho (m)",
-       y = "DBO5 Efluente (mg/L)") +
-  theme_minimal()
+  geom_line(color = "#5E4396", linewidth = 1.3) +
+  geom_vline(xintercept = Profundidad, linetype = "dashed", color = "#E63946", linewidth = 0.9) +
+  geom_point(data = data.frame(Profundidad = Profundidad, DBO5_efluente = Se),
+             shape = 21, fill = "#FF6B00", color = "#1A1A1A", size = 3.8, stroke = 0.8) +
+  annotate("text", x = Profundidad + 0.08, y = Se + 10,
+           label = sprintf('paste("Diseño: %.1f m (", italic(S)[e] == "%.1f", " mg/L)")', Profundidad, Se),
+           parse = TRUE, color = "#E63946", fontface = "bold", hjust = 0, size = 3.5) +
+  labs(
+    title = expression(bold("Efecto de la Profundidad del Lecho en la ") * bold(DBO)[bold("5")] * bold(" Efluente")),
+    subtitle = bquote("Modelo de Schulze (" * italic(S)[0] == .(S0) ~ "mg/L," ~ italic(L)[h] == .(sprintf("%.2f", Lh)) ~ "m"^3 * "/(m"^2 %.% "d))"),
+    x = "Profundidad del lecho (m)",
+    y = expression(bold(DBO)[bold("5")] * bold(" efluente, ") * bolditalic(S)[bold("e")] * bold(" (mg/L)"))
+  ) +
+  tema_publicacion()
 
 print(g)
-ggsave("problema_24_profundidad.png", plot = g, width = 8, height = 5, dpi = 300)
+ggsave("problema_24_profundidad.png", plot = g, width = 8, height = 5, dpi = 300, bg = "white")
 
 # --------------------------------------------------------------------------
 # Interpretación: Efecto de la Profundidad del Lecho en la DBO5 Efluente

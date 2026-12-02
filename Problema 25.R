@@ -79,22 +79,53 @@ cat("una DBO5 de", round(tail(resultados$DBO_salida, 1), 1), "mg/L\n")
 # -----------------------------------------------------------
 library(ggplot2)
 
+tema_publicacion <- function(base_size = 12) {
+  theme_classic(base_size = base_size) +
+    theme(
+      plot.background     = element_rect(fill = "white", color = NA),
+      panel.background    = element_rect(fill = "white", color = "#1A1A1A", linewidth = 0.7),
+      panel.grid.major    = element_line(color = "gray84", linetype = "dotted", linewidth = 0.45),
+      panel.grid.minor    = element_blank(),
+      axis.line           = element_blank(),
+      axis.ticks          = element_line(color = "#1A1A1A", linewidth = 0.5),
+      axis.text           = element_text(color = "#1A1A1A", size = base_size - 1.5),
+      axis.title          = element_text(color = "#1A1A1A", face = "bold", size = base_size - 0.5),
+      plot.title          = element_text(color = "#1A1A1A", face = "bold", size = base_size + 1.5,
+                                         hjust = 0.5, margin = margin(b = 4)),
+      plot.subtitle       = element_text(color = "#4A4A4A", size = base_size - 1.5,
+                                         hjust = 0.5, margin = margin(b = 10)),
+      plot.title.position = "plot",
+      legend.background   = element_rect(fill = "white", color = NA),
+      legend.key          = element_rect(fill = "white", color = NA),
+      legend.title        = element_text(color = "#1A1A1A", face = "bold", size = base_size - 1.5),
+      legend.text         = element_text(color = "#1A1A1A", size = base_size - 2),
+      legend.position     = "top",
+      plot.margin         = margin(12, 16, 12, 12)
+    )
+}
+
 g <- ggplot(resultados, aes(x = Etapa)) +
-  geom_line(aes(y = DBO_entrada, color = "Entrada"), linewidth = 1.5) +
-  geom_line(aes(y = DBO_salida, color = "Salida"), linewidth = 1.5) +
-  geom_hline(yintercept = Se_deseado, linetype = "dashed", color = "red") +
-  annotate("text", x = 1, y = Se_deseado + 3, 
-           label = paste("Objetivo:", Se_deseado, "mg/L"), color = "red") +
-  labs(title = "Reducción de DBO5 en Contactor Biológico Rotativo",
-       x = "Número de Etapa",
-       y = "DBO5 (mg/L)",
-       color = "") +
-  scale_color_manual(values = c("Entrada" = "blue", "Salida" = "green")) +
-  theme_minimal() +
-  scale_x_continuous(breaks = 1:nrow(resultados))
+  geom_line(aes(y = DBO_entrada, color = "Entrada"), linewidth = 1.3) +
+  geom_point(aes(y = DBO_entrada), shape = 21, fill = "#8E7CC3", color = "#1A1A1A", size = 3.2, stroke = 0.7) +
+  geom_line(aes(y = DBO_salida, color = "Salida"), linewidth = 1.3) +
+  geom_point(aes(y = DBO_salida), shape = 21, fill = "#FF6B00", color = "#1A1A1A", size = 3.2, stroke = 0.7) +
+  geom_hline(yintercept = Se_deseado, linetype = "dashed", color = "#E63946", linewidth = 0.9) +
+  annotate("text", x = 1.05, y = Se_deseado + 2.2,
+           label = sprintf("Objetivo: %d mg/L", Se_deseado),
+           color = "#E63946", fontface = "bold", hjust = 0, size = 3.5) +
+  labs(
+    title = expression(bold("Reducción de ") * bold(DBO)[bold("5")] * bold(" en Contactor Biológico Rotativo")),
+    subtitle = bquote("Modelo Optiken (" * italic(S)[0] == .(S0) ~ "mg/L |" ~ .(nrow(resultados)) ~ "etapas requeridas," ~ italic(S)[e] == .(sprintf("%.1f", tail(resultados$DBO_salida, 1))) ~ "mg/L)"),
+    x = "Número de etapa",
+    y = expression(bold(DBO)[bold("5")] * bold(" (mg/L)")),
+    color = NULL
+  ) +
+  scale_color_manual(values = c("Entrada" = "#5E4396", "Salida" = "#FF6B00")) +
+  scale_x_continuous(breaks = 1:nrow(resultados)) +
+  tema_publicacion()
 
 print(g)
-ggsave("problema_25_rbc.png", plot = g, width = 8, height = 5, dpi = 300)
+ggsave("problema_25_rbc.png", plot = g, width = 8, height = 5, dpi = 300, bg = "white")
 
 # --------------------------------------------------------------------------
 # Interpretación: Reducción de DBO5 en Contactor Biológico Rotativo

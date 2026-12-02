@@ -47,20 +47,56 @@ if (Va_mm_s <= 0.7) {
 
 # Gráfico de relación caudal-velocidad  
 library(ggplot2)  
+
+tema_publicacion <- function(base_size = 12) {
+  theme_classic(base_size = base_size) +
+    theme(
+      plot.background     = element_rect(fill = "white", color = NA),
+      panel.background    = element_rect(fill = "white", color = "#1A1A1A", linewidth = 0.7),
+      panel.grid.major    = element_line(color = "gray84", linetype = "dotted", linewidth = 0.45),
+      panel.grid.minor    = element_blank(),
+      axis.line           = element_blank(),
+      axis.ticks          = element_line(color = "#1A1A1A", linewidth = 0.5),
+      axis.text           = element_text(color = "#1A1A1A", size = base_size - 1.5),
+      axis.title          = element_text(color = "#1A1A1A", face = "bold", size = base_size - 0.5),
+      plot.title          = element_text(color = "#1A1A1A", face = "bold", size = base_size + 1.5,
+                                         hjust = 0.5, margin = margin(b = 4)),
+      plot.subtitle       = element_text(color = "#4A4A4A", size = base_size - 1.5,
+                                         hjust = 0.5, margin = margin(b = 10)),
+      plot.title.position = "plot",
+      legend.background   = element_rect(fill = "white", color = NA),
+      legend.key          = element_rect(fill = "white", color = NA),
+      legend.title        = element_text(color = "#1A1A1A", face = "bold", size = base_size - 1.5),
+      legend.text         = element_text(color = "#1A1A1A", size = base_size - 2),
+      legend.position     = "top",
+      plot.margin         = margin(12, 16, 12, 12)
+    )
+}
+
 caudal_range <- seq(1000, 2000, by = 100)  
 va_range <- caudal_range / A  
 
-g <- ggplot(data.frame(Caudal = caudal_range, Velocidad = va_range),  
-       aes(x = Caudal, y = Velocidad * 1000 / 3600)) +  
-  geom_line(color = "blue", linewidth = 1) +  
-  geom_hline(yintercept = 0.7, linetype = "dashed", color = "red") +  
-  labs(title = "Relación Caudal-Velocidad Ascensional",  
-       x = "Caudal (m³/h)",  
-       y = "Velocidad Ascensional (mm/s)") +  
-  theme_minimal()  
+g <- ggplot(data.frame(Caudal = caudal_range, Velocidad = va_range * 1000 / 3600),
+            aes(x = Caudal, y = Velocidad)) +
+  geom_line(color = "#5E4396", linewidth = 1.25) +
+  geom_hline(yintercept = 0.7, linetype = "dashed", color = "#E63946", linewidth = 0.9) +
+  geom_point(data = data.frame(Caudal = Q, Velocidad = Va_mm_s),
+             shape = 21, fill = "#FF6B00", color = "#1A1A1A", size = 3.8, stroke = 0.8) +
+  annotate("text", x = 1980, y = 0.67, label = "Límite recomendado (0.70 mm/s)",
+           color = "#E63946", fontface = "bold", hjust = 1, size = 3.4) +
+  annotate("text", x = Q - 30, y = Va_mm_s + 0.06,
+           label = sprintf('paste("Diseño: ", italic(Q) == %s, " m"^3, "/h, ", italic(V)[a] == "%.2f", " mm/s")', Q, Va_mm_s),
+           parse = TRUE, color = "#1A1A1A", fontface = "bold", hjust = 1, size = 3.3) +
+  labs(
+    title = "Relación Caudal-Velocidad Ascensional",
+    subtitle = bquote("Decantador circular (" * italic(D) == .(D) ~ "m," ~ italic(A) == .(sprintf("%.1f", A)) ~ "m"^2 * ")"),
+    x = expression(bold("Caudal, ") * bolditalic(Q) * bold(" (m"^3 * "/h)")),
+    y = expression(bold("Velocidad ascensional, ") * bolditalic(V)[bold("a")] * bold(" (mm/s)"))
+  ) +
+  tema_publicacion()
 
 print(g)
-ggsave("problema_13_velocidad_ascensional.png", plot = g, width = 8, height = 5, dpi = 300)
+ggsave("problema_13_velocidad_ascensional.png", plot = g, width = 8, height = 5, dpi = 300, bg = "white")
 
 # --------------------------------------------------------------------------
 # Interpretación: Relación Caudal-Velocidad Ascensional

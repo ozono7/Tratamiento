@@ -91,28 +91,74 @@ cat("2. El oxígeno para nitrificación representa el",
 # GRÁFICO COMPARATIVO
 # -----------------------------------------------------------
 require(ggplot2)
+
+tema_publicacion <- function(base_size = 12) {
+  theme_classic(base_size = base_size) +
+    theme(
+      plot.background     = element_rect(fill = "white", color = NA),
+      panel.background    = element_rect(fill = "white", color = "#1A1A1A", linewidth = 0.7),
+      panel.grid.major    = element_line(color = "gray84", linetype = "dotted", linewidth = 0.45),
+      panel.grid.minor    = element_blank(),
+      axis.line           = element_blank(),
+      axis.ticks          = element_line(color = "#1A1A1A", linewidth = 0.5),
+      axis.text           = element_text(color = "#1A1A1A", size = base_size - 1.5),
+      axis.title          = element_text(color = "#1A1A1A", face = "bold", size = base_size - 0.5),
+      plot.title          = element_text(color = "#1A1A1A", face = "bold", size = base_size + 1.5,
+                                         hjust = 0.5, margin = margin(b = 4)),
+      plot.subtitle       = element_text(color = "#4A4A4A", size = base_size - 1.5,
+                                         hjust = 0.5, margin = margin(b = 10)),
+      plot.title.position = "plot",
+      legend.background   = element_rect(fill = "white", color = NA),
+      legend.key          = element_rect(fill = "white", color = NA),
+      legend.title        = element_text(color = "#1A1A1A", face = "bold", size = base_size - 1.5),
+      legend.text         = element_text(color = "#1A1A1A", size = base_size - 2),
+      legend.position     = "none",
+      plot.margin         = margin(12, 16, 12, 12)
+    )
+}
+
 datos_grafico <- data.frame(
-  Proceso = c("DBO5", "Nitrificación"),
-  HRT_horas = c(HRT_DBO*24, HRT_NTK*24),
-  Oxigeno_kg = c(1.46*Q*(DBO5_in-DBO5_efl)*1e-3 - 1.42*Px, 
-                 4.57*Q*(NTK_in-NTK_efl)*1e-3)
+  Proceso = factor(c("DBO5", "Nitrificación"), levels = c("DBO5", "Nitrificación")),
+  HRT_horas = c(HRT_DBO * 24, HRT_NTK * 24),
+  Oxigeno_kg = c(1.46 * Q * (DBO5_in - DBO5_efl) * 1e-3 - 1.42 * Px,
+                 4.57 * Q * (NTK_in - NTK_efl) * 1e-3)
 )
 
+colores_proceso <- c("DBO5" = "#8E7CC3", "Nitrificación" = "#FF6B00")
+
 g1 <- ggplot(datos_grafico, aes(x = Proceso, y = HRT_horas, fill = Proceso)) +
-  geom_bar(stat = "identity") +
-  labs(title = "Comparación de Tiempos de Retención",
-       y = "HRT (horas)", x = "") +
-  theme_minimal()
+  geom_col(color = "#1A1A1A", width = 0.52, linewidth = 0.6) +
+  geom_text(aes(label = sprintf("%.1f h", HRT_horas)), vjust = -0.45,
+            color = "#1A1A1A", fontface = "bold", size = 3.6) +
+  scale_fill_manual(values = colores_proceso) +
+  scale_x_discrete(labels = c("DBO5" = expression(DBO[5]), "Nitrificación" = "Nitrificación")) +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.14))) +
+  labs(
+    title = "Comparación de Tiempos de Retención Hidráulica",
+    subtitle = bquote("Etapa limitante: nitrificación (" * italic(V) == .(round(V_reactor, 0)) ~ "m"^3 * "," ~ theta[c] == .(theta_c) ~ "días)"),
+    x = NULL,
+    y = expression(bold("Tiempo de retención hidráulica, ") * bolditalic(HRT) * bold(" (h)"))
+  ) +
+  tema_publicacion()
 
 g2 <- ggplot(datos_grafico, aes(x = Proceso, y = Oxigeno_kg, fill = Proceso)) +
-  geom_bar(stat = "identity") +
-  labs(title = "Distribución de Requerimientos de Oxígeno",
-       y = "kg O2/día", x = "") +
-  theme_minimal()
+  geom_col(color = "#1A1A1A", width = 0.52, linewidth = 0.6) +
+  geom_text(aes(label = sprintf("%.0f kg/d", Oxigeno_kg)), vjust = -0.45,
+            color = "#1A1A1A", fontface = "bold", size = 3.6) +
+  scale_fill_manual(values = colores_proceso) +
+  scale_x_discrete(labels = c("DBO5" = expression(DBO[5]), "Nitrificación" = "Nitrificación")) +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.14))) +
+  labs(
+    title = "Distribución de Requerimientos de Oxígeno",
+    subtitle = bquote("Requerimiento total:" ~ italic(OUR) == .(round(OUR, 0)) ~ "kg" ~ O[2] * "/día"),
+    x = NULL,
+    y = expression(bold("Oxígeno requerido (kg ") * bold(O)[bold("2")] * bold("/día)"))
+  ) +
+  tema_publicacion()
 
 # Visualizar gráficos
 print(g1)
-ggsave("problema_21_hrt.png", plot = g1, width = 8, height = 5, dpi = 300)
+ggsave("problema_21_hrt.png", plot = g1, width = 8, height = 5, dpi = 300, bg = "white")
 
 # --------------------------------------------------------------------------
 # Interpretación: Comparación de Tiempos de Retención
@@ -122,7 +168,7 @@ ggsave("problema_21_hrt.png", plot = g1, width = 8, height = 5, dpi = 300)
 # - Lo que se aprecia: la barra de nitrificación (unas 8.1 horas según el cálculo del código) es un poco más alta que la de DBO5 (7.2 horas).
 # - Qué significa: la nitrificación necesita más tiempo que la remoción de DBO5, por eso es la etapa limitante y es la que fija el tamaño del reactor: el volumen se calcula con el HRT mayor.
 print(g2)
-ggsave("problema_21_oxigeno.png", plot = g2, width = 8, height = 5, dpi = 300)
+ggsave("problema_21_oxigeno.png", plot = g2, width = 8, height = 5, dpi = 300, bg = "white")
 
 # --------------------------------------------------------------------------
 # Interpretación: Distribución de Requerimientos de Oxígeno

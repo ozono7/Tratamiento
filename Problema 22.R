@@ -102,21 +102,57 @@ cat("e) O2 = 3,229 kg/día (calculado:", round(O2_total, 0), "kg/día)\n")
 # -----------------------------------------------------------
 library(ggplot2)
 
+tema_publicacion <- function(base_size = 12) {
+  theme_classic(base_size = base_size) +
+    theme(
+      plot.background     = element_rect(fill = "white", color = NA),
+      panel.background    = element_rect(fill = "white", color = "#1A1A1A", linewidth = 0.7),
+      panel.grid.major    = element_line(color = "gray84", linetype = "dotted", linewidth = 0.45),
+      panel.grid.minor    = element_blank(),
+      axis.line           = element_blank(),
+      axis.ticks          = element_line(color = "#1A1A1A", linewidth = 0.5),
+      axis.text           = element_text(color = "#1A1A1A", size = base_size - 1.5),
+      axis.title          = element_text(color = "#1A1A1A", face = "bold", size = base_size - 0.5),
+      plot.title          = element_text(color = "#1A1A1A", face = "bold", size = base_size + 1.5,
+                                         hjust = 0.5, margin = margin(b = 4)),
+      plot.subtitle       = element_text(color = "#4A4A4A", size = base_size - 1.5,
+                                         hjust = 0.5, margin = margin(b = 10)),
+      plot.title.position = "plot",
+      legend.background   = element_rect(fill = "white", color = NA),
+      legend.key          = element_rect(fill = "white", color = NA),
+      legend.title        = element_text(color = "#1A1A1A", face = "bold", size = base_size - 1.5),
+      legend.text         = element_text(color = "#1A1A1A", size = base_size - 2),
+      legend.position     = "none",
+      plot.margin         = margin(12, 16, 12, 12)
+    )
+}
+
 # Datos para gráfico
-procesos <- c("DBO5", "Nitrificación")
+procesos <- factor(c("DBO5", "Nitrificación"), levels = c("DBO5", "Nitrificación"))
 valores <- c(HRT_DBO * 24, HRT_NTK * 24)
 df <- data.frame(Proceso = procesos, Horas = valores)
 
 g <- ggplot(df, aes(x = Proceso, y = Horas, fill = Proceso)) +
-  geom_bar(stat = "identity") +
-  labs(title = "Comparación de Tiempos de Retención Hidráulica",
-       y = "Horas", x = "Proceso") +
-  theme_minimal() +
-  geom_hline(yintercept = 6, linetype = "dashed", color = "red") +
-  annotate("text", x = 1.5, y = 6.2, label = "Referencia: 6 horas", color = "red")
+  geom_col(color = "#1A1A1A", width = 0.52, linewidth = 0.6) +
+  geom_hline(yintercept = 6, linetype = "dashed", color = "#E63946", linewidth = 0.9) +
+  annotate("text", x = 1.5, y = 6.28, label = "Referencia de diseño: 6.0 h",
+           color = "#E63946", fontface = "bold", size = 3.5) +
+  geom_text(aes(label = sprintf("%.1f h", Horas)), vjust = -0.45,
+            color = "#1A1A1A", fontface = "bold", size = 3.6) +
+  scale_fill_manual(values = c("DBO5" = "#8E7CC3", "Nitrificación" = "#FF6B00")) +
+  scale_x_discrete(labels = c("DBO5" = expression(DBO[5]), "Nitrificación" = "Nitrificación")) +
+  scale_y_continuous(limits = c(0, 7.0), breaks = seq(0, 7, by = 1),
+                     expand = expansion(mult = c(0, 0))) +
+  labs(
+    title = "Comparación de Tiempos de Retención Hidráulica",
+    subtitle = bquote("Lodos activados con nitrificación (" * theta[c] == .(theta_c) ~ "días," ~ italic(V) == .(round(V, 0)) ~ "m"^3 * ")"),
+    x = NULL,
+    y = expression(bold("Tiempo de retención hidráulica, ") * bolditalic(HRT) * bold(" (h)"))
+  ) +
+  tema_publicacion()
 
 print(g)
-ggsave("problema_22_hrt.png", plot = g, width = 8, height = 5, dpi = 300)
+ggsave("problema_22_hrt.png", plot = g, width = 8, height = 5, dpi = 300, bg = "white")
 
                 
 # --------------------------------------------------------------------------

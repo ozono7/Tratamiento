@@ -38,19 +38,57 @@ cat("----------------------------------------\n")
 
 # Gráfico de barras
 library(ggplot2)
-grafico_turbidez <- ggplot(data.frame(Réplica = factor(c("Réplica 1", "Réplica 2", "Réplica 3"),
-                                                      levels = c("Réplica 1", "Réplica 2", "Réplica 3")),
-                                     Turbidez = turbidez),
-                           aes(x = Réplica, y = Turbidez)) +
-  geom_bar(stat = "identity", fill = "lightblue") +
-  geom_hline(yintercept = 1.0, linetype = "dashed", color = "red", linewidth = 1) +
-  geom_text(aes(label = Turbidez), vjust = -0.5) +
-  labs(title = "Mediciones de Turbidez", y = "Turbidez (NTU)", x = "") +
-  ylim(0, 1.2) +
-  theme_minimal()
+
+tema_publicacion <- function(base_size = 12) {
+  theme_classic(base_size = base_size) +
+    theme(
+      plot.background     = element_rect(fill = "white", color = NA),
+      panel.background    = element_rect(fill = "white", color = "#1A1A1A", linewidth = 0.7),
+      panel.grid.major    = element_line(color = "gray84", linetype = "dotted", linewidth = 0.45),
+      panel.grid.minor    = element_blank(),
+      axis.line           = element_blank(),
+      axis.ticks          = element_line(color = "#1A1A1A", linewidth = 0.5),
+      axis.text           = element_text(color = "#1A1A1A", size = base_size - 1.5),
+      axis.title          = element_text(color = "#1A1A1A", face = "bold", size = base_size - 0.5),
+      plot.title          = element_text(color = "#1A1A1A", face = "bold", size = base_size + 1.5,
+                                         hjust = 0.5, margin = margin(b = 4)),
+      plot.subtitle       = element_text(color = "#4A4A4A", size = base_size - 1.5,
+                                         hjust = 0.5, margin = margin(b = 10)),
+      plot.title.position = "plot",
+      legend.background   = element_rect(fill = "white", color = NA),
+      legend.key          = element_rect(fill = "white", color = NA),
+      legend.title        = element_text(color = "#1A1A1A", face = "bold", size = base_size - 1.5),
+      legend.text         = element_text(color = "#1A1A1A", size = base_size - 2),
+      legend.position     = "top",
+      plot.margin         = margin(12, 16, 12, 12)
+    )
+}
+
+datos_turbidez <- data.frame(
+  Réplica = factor(c("Réplica 1", "Réplica 2", "Réplica 3"),
+                   levels = c("Réplica 1", "Réplica 2", "Réplica 3")),
+  Turbidez = turbidez
+)
+
+grafico_turbidez <- ggplot(datos_turbidez, aes(x = Réplica, y = Turbidez)) +
+  geom_col(fill = "#8E7CC3", color = "#1A1A1A", width = 0.55, linewidth = 0.6) +
+  geom_hline(yintercept = 1.0, linetype = "dashed", color = "#E63946", linewidth = 0.9) +
+  annotate("text", x = 3.38, y = 1.045, label = "Límite OMS (1.0 NTU)",
+           color = "#E63946", fontface = "bold", hjust = 1, size = 3.5) +
+  geom_text(aes(label = sprintf("%.2f", Turbidez)), vjust = -0.5,
+            color = "#1A1A1A", fontface = "bold", size = 3.6) +
+  scale_y_continuous(limits = c(0, 1.18), breaks = seq(0, 1.2, by = 0.2),
+                     expand = expansion(mult = c(0, 0))) +
+  labs(
+    title = "Mediciones de Turbidez en Agua Potable",
+    subtitle = bquote("Media =" ~ .(sprintf("%.2f", promedio)) ~ "NTU |" ~ italic(s) == .(sprintf("%.3f", desviacion)) ~ "NTU |" ~ italic(CV) == .(sprintf("%.1f", coef_variacion)) * "%"),
+    x = NULL,
+    y = "Turbidez (NTU)"
+  ) +
+  tema_publicacion()
 
 print(grafico_turbidez)
-ggsave("problema_05_turbidez.png", plot = grafico_turbidez, width = 8, height = 5, dpi = 300)
+ggsave("problema_05_turbidez.png", plot = grafico_turbidez, width = 8, height = 5, dpi = 300, bg = "white")
 
 # --------------------------------------------------------------------------
 # Interpretación: Mediciones de Turbidez

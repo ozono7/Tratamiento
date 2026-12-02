@@ -79,29 +79,74 @@ simular_escenarios <- function(datos, theta_c_range = seq(3, 10, 0.5)) {
 parametros <- calcular_parametros(datos)
 escenarios <- simular_escenarios(datos)
 
+tema_publicacion <- function(base_size = 12) {
+  theme_classic(base_size = base_size) +
+    theme(
+      plot.background     = element_rect(fill = "white", color = NA),
+      panel.background    = element_rect(fill = "white", color = "#1A1A1A", linewidth = 0.7),
+      panel.grid.major    = element_line(color = "gray84", linetype = "dotted", linewidth = 0.45),
+      panel.grid.minor    = element_blank(),
+      axis.line           = element_blank(),
+      axis.ticks          = element_line(color = "#1A1A1A", linewidth = 0.5),
+      axis.text           = element_text(color = "#1A1A1A", size = base_size - 1.5),
+      axis.title          = element_text(color = "#1A1A1A", face = "bold", size = base_size - 0.5),
+      plot.title          = element_text(color = "#1A1A1A", face = "bold", size = base_size + 1.5,
+                                         hjust = 0.5, margin = margin(b = 4)),
+      plot.subtitle       = element_text(color = "#4A4A4A", size = base_size - 1.5,
+                                         hjust = 0.5, margin = margin(b = 10)),
+      plot.title.position = "plot",
+      legend.background   = element_rect(fill = "white", color = NA),
+      legend.key          = element_rect(fill = "white", color = NA),
+      legend.title        = element_text(color = "#1A1A1A", face = "bold", size = base_size - 1.5),
+      legend.text         = element_text(color = "#1A1A1A", size = base_size - 2),
+      legend.position     = "top",
+      plot.margin         = margin(12, 16, 12, 12)
+    )
+}
+
 # Gráfico 1: Efecto de θc en la biomasa y costos
 g1 <- ggplot(escenarios, aes(x = theta_c)) +
-  geom_line(aes(y = X_sim, color = "Biomasa (X)"), linewidth = 1.5) +
-  geom_line(aes(y = coste_aireacion * 10000, color = "Coste aireación (x10⁴)"), linewidth = 1.5) +
-  labs(title = "Optimización: Edad del lodo vs Biomasa y Costos",
-       x = "Edad del lodo θc (días)",
-       y = "Concentración (mg/L) / Coste relativo",
-       color = "Variable") +
-  scale_color_manual(values = c("Biomasa (X)" = "blue", "Coste aireación (x10⁴)" = "red")) +
-  theme_minimal()
+  geom_line(aes(y = X_sim, color = "Biomasa"), linewidth = 1.3) +
+  geom_point(aes(y = X_sim), shape = 21, fill = "#8E7CC3", color = "#1A1A1A", size = 2.6, stroke = 0.6) +
+  geom_line(aes(y = coste_aireacion * 10000, color = "Coste"), linewidth = 1.3) +
+  geom_point(aes(y = coste_aireacion * 10000), shape = 21, fill = "#E63946", color = "#1A1A1A", size = 2.6, stroke = 0.6) +
+  labs(
+    title = "Optimización: Edad del Lodo frente a Biomasa y Costes",
+    subtitle = "Simulación de escenarios en reactor de lodos activados",
+    x = expression(bold("Edad del lodo, ") * bolditalic(theta)[bold("c")] * bold(" (días)")),
+    y = "Concentración (mg/L) / Coste relativo",
+    color = NULL
+  ) +
+  scale_color_manual(
+    values = c("Biomasa" = "#5E4396", "Coste" = "#E63946"),
+    labels = c("Biomasa" = expression("Biomasa (" * italic(X) * ", mg/L)"),
+               "Coste"   = expression("Coste aireación (" %*% 10^4 * ")"))
+  ) +
+  tema_publicacion()
 
 # Gráfico 2: Relación F/M y eficiencia
 g2 <- ggplot(escenarios, aes(x = theta_c)) +
-  geom_line(aes(y = F_M_sim, color = "F/M"), linewidth = 1.5) +
-  geom_line(aes(y = U_sim, color = "U"), linewidth = 1.5) +
-  geom_hline(yintercept = 0.3, linetype = "dashed", color = "gray50") +
-  annotate("text", x = 8, y = 0.32, label = "Límite operativo", vjust = -0.5) +
-  labs(title = "Control de Carga Orgánica",
-       x = "Edad del lodo θc (días)",
-       y = "Tasa (d⁻¹)",
-       color = "Parámetro") +
-  scale_color_manual(values = c("F/M" = "darkgreen", "U" = "orange")) +
-  theme_minimal()
+  geom_line(aes(y = F_M_sim, color = "F/M"), linewidth = 1.3) +
+  geom_point(aes(y = F_M_sim), shape = 21, fill = "#8E7CC3", color = "#1A1A1A", size = 2.6, stroke = 0.6) +
+  geom_line(aes(y = U_sim, color = "U"), linewidth = 1.3) +
+  geom_point(aes(y = U_sim), shape = 21, fill = "#FF6B00", color = "#1A1A1A", size = 2.6, stroke = 0.6) +
+  geom_hline(yintercept = 0.3, linetype = "dashed", color = "#FF1493", linewidth = 0.85) +
+  annotate("text", x = 3.1, y = 0.312,
+           label = 'paste("Límite operativo (0.3 d"^-1, ")")',
+           parse = TRUE, color = "#FF1493", fontface = "bold", hjust = 0, vjust = 0, size = 3.4) +
+  labs(
+    title = "Control de Carga Orgánica en Lodos Activados",
+    subtitle = bquote("Evolución de " * italic(F) / italic(M) * " y tasa de utilización " * italic(U) * " con la edad del lodo"),
+    x = expression(bold("Edad del lodo, ") * bolditalic(theta)[bold("c")] * bold(" (días)")),
+    y = expression(bold("Tasa específica (d"^-1 * ")")),
+    color = NULL
+  ) +
+  scale_color_manual(
+    values = c("F/M" = "#5E4396", "U" = "#FF6B00"),
+    labels = c("F/M" = expression("Relación " * italic(F) / italic(M)),
+               "U"   = expression("Tasa de utilización (" * italic(U) * ")"))
+  ) +
+  tema_publicacion()
 
 # DIAGNÓSTICO AUTOMATIZADO
 generar_recomendaciones <- function(parametros, datos) {
@@ -147,7 +192,7 @@ cat(" INFORME TÉCNICO: OPTIMIZACIÓN DE LODOS ACTIVADOS\n")
 cat("========================================\n")
 
 print(g1)
-ggsave("problema_20_biomasa_costes.png", plot = g1, width = 8, height = 5, dpi = 300)
+ggsave("problema_20_biomasa_costes.png", plot = g1, width = 8, height = 5, dpi = 300, bg = "white")
 
 # --------------------------------------------------------------------------
 # Interpretación: Optimización: Edad del lodo vs Biomasa y Costos
@@ -157,7 +202,7 @@ ggsave("problema_20_biomasa_costes.png", plot = g1, width = 8, height = 5, dpi =
 # - Lo que se aprecia: al aumentar la edad del lodo, tanto la biomasa como el coste suben: la biomasa crece rápido al principio y más despacio después, y el coste sigue esa misma tendencia porque depende de la biomasa.
 # - Qué significa: envejecer el lodo acumula más biomasa en el reactor, pero cuesta más aireación; el punto de trabajo debe equilibrar un tratamiento suficiente con un coste razonable. La lectura del coste en este gráfico es solo comparativa, por el factor de escala de 10 000.
 print(g2)
-ggsave("problema_20_carga_organica.png", plot = g2, width = 8, height = 5, dpi = 300)
+ggsave("problema_20_carga_organica.png", plot = g2, width = 8, height = 5, dpi = 300, bg = "white")
 
 # --------------------------------------------------------------------------
 # Interpretación: Control de Carga Orgánica
